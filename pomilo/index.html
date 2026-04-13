@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomilo Mio — Web Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --o: #FF9500; --og: #FFB84D; --od: #CC7700;
+      --bg: #030200; --text: #FFF0DC; --muted: #B8894A;
+      --fd: 'Cormorant Garamond', serif; --fm: 'DM Mono', monospace;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--fm); background: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+
+    canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    .noise { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.04; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+    .container { max-width: 680px; margin: 0 auto; padding: 8rem 1.5rem 5rem; position: relative; z-index: 2; }
+
+    header { margin-bottom: 6rem; }
+    .wordmark {
+      font-family: var(--fd); font-size: 5.5rem; font-weight: 300; font-style: italic; line-height: 0.9;
+      background: linear-gradient(135deg, var(--og) 0%, var(--o) 50%, var(--od) 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 50px rgba(255,149,0,0.7));
+      animation: pulse-name 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-name { 0%, 100% { opacity: 0.9; } 50% { opacity: 1; } }
+
+    .label { font-size: 0.58rem; letter-spacing: 4px; text-transform: uppercase; color: var(--o); padding-bottom: 0.6rem; border-bottom: 1px solid rgba(255,149,0,0.15); margin-bottom: 2rem; display: block; }
+
+    section { margin-bottom: 5rem; }
+
+    /* Glass Cards */
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .card {
+      border: 1px solid rgba(255,149,0,0.2); border-radius: 4px; padding: 1.8rem;
+      background: rgba(255,149,0,0.03); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+      transition: 0.3s;
+    }
+    .card:hover { border-color: var(--o); background: rgba(255,149,0,0.08); transform: translateY(-3px); }
+    .price { font-size: 0.65rem; color: var(--o); margin-bottom: 0.5rem; display: block; }
+    .card-title { font-family: var(--fd); font-size: 1.4rem; color: var(--og); margin-bottom: 0.5rem; }
+    .card-desc { font-size: 0.75rem; color: var(--muted); line-height: 1.6; }
+
+    /* Inquiry Form Glassmorphism */
+    .inquiry-form {
+      background: rgba(255,149,0,0.03); border: 1px solid rgba(255,149,0,0.25);
+      padding: 3rem 2.5rem; border-radius: 4px; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    }
+    .form-group { margin-bottom: 1.8rem; }
+    label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); display: block; margin-bottom: 0.6rem; }
+    input, select, textarea {
+      width: 100%; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,149,0,0.2);
+      padding: 1rem; color: var(--text); font-family: var(--fm); font-size: 0.85rem;
+      transition: 0.3s; border-radius: 2px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--o); background: rgba(255,149,0,0.08); }
+
+    .submit-btn {
+      width: 100%; background: var(--o); color: #000; border: none; padding: 1.2rem;
+      text-transform: uppercase; letter-spacing: 4px; font-weight: bold; cursor: pointer;
+      transition: 0.3s; margin-top: 1rem;
+    }
+    .submit-btn:hover { box-shadow: 0 0 50px rgba(255,149,0,0.6); transform: scale(1.02); }
+
+    footer { text-align: center; padding: 6rem 0; border-top: 1px solid rgba(255,149,0,0.1); }
+    .social { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: 0.2s; letter-spacing: 1px; }
+    .social:hover { color: var(--o); }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <div class="noise"></div>
+
+  <div class="container">
+    <header>
+      <span class="wordmark">Pomilo Mio</span>
+      <p style="color: var(--muted); letter-spacing: 4px; text-transform: uppercase; font-size: 0.6rem; margin-bottom: 2.2rem;">Digital Architecture & Design</p>
+      <p style="font-family: var(--fd); font-size: 1.7rem; opacity: 0.9; line-height: 1.4; max-width: 480px;">I build the systems that power your brand. Fast, clean, and custom-ordered.</p>
+    </header>
+
+    <section id="services">
+      <span class="label">Offerings</span>
+      <div class="grid">
+        <div class="card">
+          <span class="price">From $499</span>
+          <div class="card-title">Brand Sites</div>
+          <div class="card-desc">High-end landing pages with custom animations and precise CSS.</div>
+        </div>
+        <div class="card">
+          <span class="price">From $899</span>
+          <div class="card-title">E-Commerce</div>
+          <div class="card-desc">Full online stores with Stripe/Shopify integration and custom logic.</div>
+        </div>
+        <div class="card">
+          <span class="price">From $150</span>
+          <div class="card-title">Maintenance</div>
+          <div class="card-desc">Monthly updates, performance audits, and security for your brand.</div>
+        </div>
+        <div class="card">
+          <span class="price">From $299</span>
+          <div class="card-title">UI/UX Redesign</div>
+          <div class="card-desc">I optimize your current site's flow to increase your sales and speed.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="inquiry">
+      <span class="label">Business Inquiry</span>
+      <form class="inquiry-form" action="https://formspree.io/f/mojpzzve" method="POST"></form>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" placeholder="Name or Brand Name" required>
+        </div>
+        <div class="form-group">
+          <label>Contact Email or Phone</label>
+          <input type="text" name="contact" placeholder="How do I reach you?" required>
+        </div>
+        <div class="form-group">
+          <label>Business Type</label>
+          <select name="business">
+            <option value="retail">Retail / E-comm</option>
+            <option value="creator">Creator / Portfolio</option>
+            <option value="restaurant">Restaurant / Service</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Time Range</label>
+          <select name="timeline">
+            <option value="fast">Express (1-2 weeks)</option>
+            <option value="standard">Standard (3-4 weeks)</option>
+            <option value="long">Long-term Partnership</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Budget Range</label>
+          <select name="budget">
+            <option value="low">$200 — $500</option>
+            <option value="mid">$500 — $1500</option>
+            <option value="high">$1500+</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Message (Optional)</label>
+          <textarea name="message" rows="4" placeholder="Tell me about your vision..."></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Submit Inquiry</button>
+      </form>
+    </section>
+
+    <footer>
+      <a href="https://instagram.com/pomilo.mio" target="_blank" class="social">@pomilo.mio</a>
+      <p style="margin-top: 2rem; font-size: 0.55rem; opacity: 0.2; letter-spacing: 3px;">MMXXVI · POMILO MIO</p>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('bg');
+    const ctx = canvas.getContext('2d');
+    let W, H, t = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Restored your 22 bold rays
+    const rays = Array.from({length: 22}, (_, i) => ({
+      angle: (i / 22) * Math.PI * 2,
+      speed: 0.0006 + Math.random() * 0.0004,
+      width: 0.016 + Math.random() * 0.022,
+      alpha: 0.05 + Math.random() * 0.06,
+    }));
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      t += 1;
+      const cx = W * 0.5, cy = H * 0.5;
+      const maxR = Math.sqrt(W * W + H * H);
+
+      rays.forEach(r => {
+        const a = r.angle + t * r.speed;
+        const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(a)*maxR, cy + Math.sin(a)*maxR);
+        grad.addColorStop(0, `rgba(255,149,0,${r.alpha * 2.5})`);
+        grad.addColorStop(0.35, `rgba(255,149,0,${r.alpha})`);
+        grad.addColorStop(1, 'transparent');
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a - r.width) * maxR, cy + Math.sin(a - r.width) * maxR);
+        ctx.lineTo(cx + Math.cos(a + r.width) * maxR, cy + Math.sin(a + r.width) * maxR);
+        ctx.fillStyle = grad;
+        ctx.fill();
+      });
+
+      // Subtle center glow
+      const pulse = 0.18 + Math.sin(t * 0.02) * 0.05;
+      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.5);
+      core.addColorStop(0, `rgba(255,160,0,${pulse})`);
+      core.addColorStop(1, 'transparent');
+      ctx.fillStyle = core;
+      ctx.fillRect(0, 0, W, H);
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+  </script>
+</body>
+</html>
